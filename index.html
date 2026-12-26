@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Свадебные подарки</title><style>
+body{margin:0;padding:16px;font-family:sans-serif;background:#f6f1ea;color:#3d2f25}
+main{max-width:480px;margin:auto}
+h1{text-align:center;font-size:24px}
+input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px solid #c9b8a6;border-radius:10px}
+.card{background:#fff;border-radius:14px;overflow:hidden;margin-top:16px}
+.card img{width:100%;display:block}
+.card div{padding:12px;font-size:17px}
+button{width:100%;margin-top:10px;padding:13px;font-size:16px;border:0;border-radius:10px;background:#6b4a32;color:#fff}
+#msg{text-align:center;margin-top:16px}
+</style></head><body><main>
+<h1>Свадебные подарки</h1>
+<input id="guest" placeholder="Ваше имя">
+<p id="msg">Загрузка...</p>
+<div id="list"></div>
+</main><script>
+const $ = id => document.getElementById(id);
+function say(t){ $('msg').textContent = t; }
+const API = 'https://script.google.com/macros/s/AKfycbwME1uArRYftohNDoRVr-nipO2MwHAY4dzWEl9RSvSYtGR-wXspBiIjH5pdULCzRF4X/exec';
+// без cookies: тогда аккаунты Google в телефоне гостя не мешают
+function api(url, opt){ return fetch(url, Object.assign({credentials:'omit'}, opt)).then(r => r.json()); }
+function load(note){
+  api(API + '?api=list').then(items => {
+    $('list').textContent = '';
+    say(note || (items.length ? 'Выберите подарок' : 'Все подарки уже выбраны'));
+    items.forEach(add);
+  }).catch(() => say('Не загрузилось. Обновите страницу.'));
+}
+function add(item){
+  const card = document.createElement('section'); card.className = 'card';
+  const img = document.createElement('img'); img.src = item.img; img.alt = item.title;
+  const box = document.createElement('div'); box.textContent = item.title;
+  const btn = document.createElement('button'); btn.textContent = 'Я подарю';
+  btn.onclick = () => {
+    const name = $('guest').value.trim();
+    if (!name) { alert('Сначала напишите имя'); $('guest').focus(); return; }
+    if (!confirm('Вы дарите: ' + item.title + '?')) return;
+    btn.disabled = true;
+    api(API, {method:'POST', body: JSON.stringify({id: item.id, guest: name})}).then(r => {
+      load(r === 'ok' ? 'Спасибо! Подарок за вами' : 'Этот подарок уже заняли');
+    }).catch(() => { btn.disabled = false; alert('Ошибка. Попробуйте ещё раз.'); });
+  };
+  box.appendChild(btn); card.append(img, box); $('list').appendChild(card);
+}
+load();
+</script></body></html>
