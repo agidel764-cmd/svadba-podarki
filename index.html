@@ -8,6 +8,8 @@ input{width:100%;box-sizing:border-box;padding:12px;font-size:16px;border:1px so
 .card div{padding:12px;font-size:17px}
 button{width:100%;margin-top:10px;padding:13px;font-size:16px;border:0;border-radius:10px;background:#6b4a32;color:#fff}
 #msg{text-align:center;margin-top:16px}
+.card p{margin:6px 0;font-size:15px}
+a{color:#6b4a32}
 </style></head><body><main>
 <h1>Свадебные подарки</h1>
 <input id="guest" placeholder="Ваше имя">
@@ -26,6 +28,13 @@ function load(note){
     items.forEach(add);
   }).catch(() => say('Не загрузилось. Обновите страницу.'));
 }
+const INFO = {"Шторы":["400×270 см, 2 комплекта по 2 полотна","skyrim-4001011v33-400x270-sm-korichnevyi-2-sht--103376577"],"Тюль":["500×275 см, 2 шт.","home-textile-tjul-paytino-500x275-sm-1-sht-setka-107755580"],"Зеркало":["65×80 см","miline-zerkalo-dijon-65x80-sm-nastennoe-172468616"],"Картины":["140×70 см, 3 части","room-art-kz-modul-naja-kartina-kartina-triptih-zolotye-list-ja-140x70-sm-129848880"],"Журнальные столики":["70×70×45 см, 2 столика","stol-kofeinyi-422775527-70x70x45-sm-belyi-zolotistyi-116889175"],"Тумба под телевизор":["120×57×43 см","tv-tumba-napol-naja-wlada-skandi-120x57x43-sm-belyi-svetlo-korichnevyi-160469802"],"Диван":["220×80 см, раскладной","shabyt-divan-tundra-obivka-veljur-220h80h80-sm-korichnevyi-temno-korichnevyi-164416682"],"Стол и стулья":["стол 120×80 см (раздвигается до 160), 6 стульев","komplekt-razdvizhnoi-stol-120-80-160-80-6-stul-ev-belyi-korichnevyi-139272370"],"Ковер":["200×300 см","bal-tekstil-kover-200x300-sm-flora-f552b-beyaz-gray-prjamougol-naja-116851779"],"Стеллаж":["105×15×199,2 см","stellazh-napol-nyi-peregorodka-razdvizhnoi-105x15x199-2-sm-korichnevyi-bezhevyi-belyi-185599821"]};
+function extra(box, title){
+  const i = INFO[title]; if (!i) return;
+  const size = document.createElement('p'); size.textContent = 'Размер: ' + i[0];
+  const a = document.createElement('a'); a.textContent = 'Пример на Kaspi'; a.href = 'https://kaspi.kz/shop/p/' + i[1] + '/'; a.target = '_blank'; a.rel = 'noopener';
+  box.append(size, a);
+}
 function add(item){
   const card = document.createElement('section'); card.className = 'card';
   const img = document.createElement('img'); img.src = item.img; img.alt = item.title;
@@ -40,6 +49,7 @@ function add(item){
       load(r === 'ok' ? 'Спасибо! Подарок за вами' : 'Этот подарок уже заняли');
     }).catch(() => { btn.disabled = false; alert('Ошибка. Попробуйте ещё раз.'); });
   };
+  extra(box, item.title);
   box.appendChild(btn); card.append(img, box); $('list').appendChild(card);
 }
 load();
